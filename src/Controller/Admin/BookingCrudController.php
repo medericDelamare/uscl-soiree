@@ -3,6 +3,9 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Booking;
+use App\Entity\Guest;
+use App\Repository\TicketRepository;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
 use App\Enum\BookingStatus;
 use App\Payment\PaymentManager;
 use App\Form\GuestType;
@@ -53,7 +56,19 @@ final class BookingCrudController extends AbstractCrudController
         private readonly BookingFactory $factory,
         private readonly BookingMailer $mailer,
         private readonly CardAssigner $cards,
+        private readonly TicketRepository $tickets,
     ) {
+    }
+
+    public function configureAssets(Assets $assets): Assets
+    {
+        return $assets->addJsFile('admin-booking.js');
+    }
+
+    /** Nouvelle saisie : une première ligne de convive, avec le prochain carton libre déjà rempli. */
+    public function createEntity(string $entityFqcn): Booking
+    {
+        return (new Booking())->addGuest((new Guest())->setCardNumber($this->tickets->nextFreeNumber()));
     }
 
     public static function getEntityFqcn(): string
@@ -113,7 +128,8 @@ final class BookingCrudController extends AbstractCrudController
                 ->setEntryType(GuestType::class)->allowAdd()->allowDelete()->renderExpanded()
                 ->setFormTypeOption('entry_options', ['with_card' => true])
                 ->setFormTypeOption('by_reference', false)
-                ->setHelp('Le tarif (adulte ou enfant) est appliqué automatiquement. La réservation est enregistrée comme déjà payée. Indiquez le numéro du carton remis à chaque personne pour l\'activer.');
+                ->setFormTypeOption('attr', ['data-free-cards' => json_encode($this->tickets->freeNumbers())])
+                ->setHelp('Le tarif (adulte ou enfant) est appliqué automatiquement. La réservation est enregistrée comme déjà payée. Le numéro de carton se remplit tout seul (le suivant libre) : modifiez-le si vous remettez un autre carton.');
             yield FormField::addFieldset('Paiement');
             yield ChoiceField::new('paymentProvider', 'Reçu en')->setChoices(self::MANUAL_PAYMENTS)->renderExpanded()->setRequired(true);
 

@@ -31,6 +31,34 @@ class TicketRepository extends ServiceEntityRepository
         return array_map('intval', array_column($this->createQueryBuilder('t')->select('t.number')->getQuery()->getScalarResult(), 'number'));
     }
 
+    /** Numéro du carton de chaque convive qui en a un. @return array<int, int> id du convive => numéro */
+    public function numbersByGuest(): array
+    {
+        $rows = $this->createQueryBuilder('t')->select('IDENTITY(t.guest) AS guest, t.number')->where('t.guest IS NOT NULL')->getQuery()->getScalarResult();
+
+        return array_combine(array_map('intval', array_column($rows, 'guest')), array_map('intval', array_column($rows, 'number')));
+    }
+
+    /** Numéros des cartons encore libres (non attribués), dans l'ordre. @return list<int> */
+    public function freeNumbers(): array
+    {
+        return array_map('intval', array_column($this->createQueryBuilder('t')->select('t.number')->where('t.guest IS NULL')->orderBy('t.number')->getQuery()->getScalarResult(), 'number'));
+    }
+
+    /** Prochain carton à remettre : le premier libre après le dernier attribué (sinon le premier libre). */
+    public function nextFreeNumber(): ?int
+    {
+        $free = $this->freeNumbers();
+        $last = (int) $this->createQueryBuilder('t')->select('MAX(t.number)')->where('t.guest IS NOT NULL')->getQuery()->getSingleScalarResult();
+        foreach ($free as $number) {
+            if ($number > $last) {
+                return $number;
+            }
+        }
+
+        return $free[0] ?? null;
+    }
+
     /** Libère les cartons d'une réservation (annulée) : ils peuvent être remis à quelqu'un d'autre. */
     public function releaseForBooking(Booking $booking): int
     {

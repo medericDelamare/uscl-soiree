@@ -212,6 +212,35 @@ final class CardTicketTest extends WebTestCase
         self::assertEmailCount(1); // notification au club seulement
     }
 
+    public function testAdminGuestListShowsCardNumbersSortedAndNewBookingProposesNextCard(): void
+    {
+        $client = static::createClient();
+        $this->assign($client, 7, $this->paidGuest($client, 'Zoé', 'Abel'));
+        $this->assign($client, 3, $this->paidGuest($client, 'Yves', 'Zola'));
+        $this->paidGuest($client, 'Anne', 'Aaron'); // sans carton : à la fin
+        $this->createTicket($client, 5); // libre mais avant le dernier attribué
+        $this->createTicket($client, 8);
+        $this->createTicket($client, 9);
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->persist($admin = (new User())->setEmail('admin@example.com')->setName('Admin')->setAdmin(true)->setPassword('x'));
+        $em->flush();
+        $client->loginUser($admin);
+
+        $crawler = $client->request('GET', '/admin/guest');
+        self::assertResponseIsSuccessful();
+        $rows = $crawler->filter('table tbody tr')->each(fn ($tr) => preg_replace('/\s+/', ' ', trim($tr->text())));
+        self::assertCount(3, $rows);
+        self::assertStringStartsWith('3 ', $rows[0]);
+        self::assertStringStartsWith('7 ', $rows[1]);
+        self::assertStringContainsString('Aaron', $rows[2]);
+
+        // Nouvelle saisie : le carton suivant le dernier attribué (8), et la liste des libres pour les lignes ajoutées.
+        $crawler = $client->request('GET', '/admin/booking/new');
+        self::assertSame('8', $crawler->filter('input[name="Booking[guests][0][cardNumber]"]')->attr('value'));
+        self::assertSame('[5,8,9]', $crawler->filter('[data-free-cards]')->attr('data-free-cards'));
+        self::assertSelectorExists('script[src*="admin-booking.js"]', 'le script qui numérote les lignes ajoutées est chargé');
+    }
+
     /** @param list<int|null> $numbers */
     private function unsavedBooking(array $numbers): Booking
     {
