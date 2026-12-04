@@ -29,16 +29,7 @@ final class BookingMailer
         if (!$booking instanceof Booking) {
             return;
         }
-        // Réservation saisie dans l'admin sans e-mail : pas de billet à envoyer.
-        if ('' !== $booking->getEmail()) {
-            $qr = (new DataPart($this->qrCode->png($booking), 'billet.png', 'image/png'))->asInline();
-            $this->send((new TemplatedEmail())
-                ->to(new Address($booking->getEmail(), $booking->getFullName()))
-                ->subject('Votre réservation '.$booking->getReference().' – Soirée de l\'US Cormeilles Lieurey')
-                ->addPart($qr)
-                ->htmlTemplate('emails/confirmation.html.twig')
-                ->context(['booking' => $booking, 'qr_cid' => 'billet.png']));
-        }
+        $this->sendTicket($booking);
 
         $this->send((new TemplatedEmail())
             ->to($this->admin)
@@ -47,13 +38,38 @@ final class BookingMailer
             ->context(['booking' => $booking]));
     }
 
-    private function send(TemplatedEmail $email): void
+    /**
+     * Billet (QR code) au payeur seulement.
+     *
+     * @return bool false si la réservation n'a pas d'e-mail ou si l'envoi a échoué
+     */
+    public function sendTicket(Booking $booking): bool
+    {
+        // Réservation saisie dans l'admin sans e-mail : pas de billet à envoyer.
+        if ('' === $booking->getEmail()) {
+            return false;
+        }
+        $qr = (new DataPart($this->qrCode->png($booking), 'billet.png', 'image/png'))->asInline();
+
+        return $this->send((new TemplatedEmail())
+            ->to(new Address($booking->getEmail(), $booking->getFullName()))
+            ->subject('Votre réservation '.$booking->getReference().' – Soirée de l\'US Cormeilles Lieurey')
+            ->addPart($qr)
+            ->htmlTemplate('emails/confirmation.html.twig')
+            ->context(['booking' => $booking, 'qr_cid' => 'billet.png']));
+    }
+
+    private function send(TemplatedEmail $email): bool
     {
         try {
             $this->mailer->send($email->from(new Address($this->from, 'Soirée US Cormeilles Lieurey')));
+
+            return true;
         } catch (TransportExceptionInterface $e) {
             // Un échec d'envoi ne doit jamais annuler une réservation payée : le billet reste sur la page de réservation.
             $this->logger->error('Envoi e-mail impossible', ['exception' => $e]);
+
+            return false;
         }
     }
 }
