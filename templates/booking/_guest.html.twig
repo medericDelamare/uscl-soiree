@@ -1,9 +1,13 @@
 <div class="guest" data-guest>
     <div class="guest__head"><strong data-guest-title>Personne {{ number }}</strong><button type="button" class="guest__remove" data-remove-guest aria-label="Retirer cette personne">Retirer ✕</button></div>
-    <div class="grid3">
+    <div class="grid2">
         {{ form_row(guest.firstName) }}
         {{ form_row(guest.lastName) }}
-        {{ form_row(guest.age) }}
+    </div>
+    <div class="category">
+        {{ form_label(guest.child) }}
+        {{ form_errors(guest.child) }}
+        {{ form_widget(guest.child) }}
     </div>
     <div class="comment">{{ form_row(guest.comment) }}</div>
     <div class="meals">

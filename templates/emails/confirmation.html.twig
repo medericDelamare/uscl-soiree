@@ -29,7 +29,7 @@
         {% for guest in booking.guests %}
             <tr>
                 <td style="padding:12px 0;border-bottom:1px solid #e5e8ee;font-size:15px;vertical-align:top;">
-                    <strong style="color:#111418;">{{ guest.fullName }}</strong> <span style="color:#7a828e;">· {{ guest.age }} ans</span>
+                    <strong style="color:#111418;">{{ guest.fullName }}</strong> <span style="color:#7a828e;">· {{ guest.category }}</span>
                     {% if guest.comment %}<div style="font-size:13px;color:#7a828e;margin-top:3px;">Remarque : {{ guest.comment }}</div>{% endif %}
                 </td>
                 <td align="right" style="padding:12px 0 12px 12px;border-bottom:1px solid #e5e8ee;font-size:14px;color:#4a515c;vertical-align:top;">{{ guest.meal.label }}</td>

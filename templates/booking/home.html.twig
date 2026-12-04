@@ -30,7 +30,7 @@
             <div class="card"><h2>Complet</h2><p>Les {{ event.capacity }} places sont prises. Écrivez-nous pour être mis sur liste d'attente : <a href="mailto:{{ club.email }}">{{ club.email }}</a>.</p></div>
         {% else %}
             <p class="seats {{ seatsLeft <= 30 ? 'seats--low' }}">{{ seatsLeft }} place{{ seatsLeft > 1 ? 's' }} restante{{ seatsLeft > 1 ? 's' }} sur {{ event.capacity }}</p>
-            {{ form_start(form, {attr: {class: 'booking-form', novalidate: 'novalidate', 'data-adult-price': event.adultPrice, 'data-child-price': event.childPrice, 'data-child-max-age': event.childMaxAge, 'data-seats-left': seatsLeft}}) }}
+            {{ form_start(form, {attr: {class: 'booking-form', novalidate: 'novalidate', 'data-adult-price': event.adultPrice, 'data-child-price': event.childPrice, 'data-seats-left': seatsLeft}}) }}
                 {{ form_errors(form) }}
                 <fieldset class="card">
                     <legend>1. Vos coordonnées</legend>

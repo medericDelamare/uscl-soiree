@@ -19,7 +19,7 @@
                     <form class="entry {{ guest.checkedIn ? 'entry--done' }}" method="post" action="{{ path('control_checkin', {token: booking.accessToken}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('checkin' ~ booking.id) }}">
                         <input type="hidden" name="guest" value="{{ guest.id }}">
-                        <span><strong>{{ guest.fullName }}</strong> · {{ guest.age }} ans<br><span class="muted">{{ guest.meal.label }}</span>{% if guest.comment %}<br><span class="note">⚠ {{ guest.comment }}</span>{% endif %}</span>
+                        <span><strong>{{ guest.fullName }}</strong> · {{ guest.category }}<br><span class="muted">{{ guest.meal.label }}</span>{% if guest.comment %}<br><span class="note">⚠ {{ guest.comment }}</span>{% endif %}</span>
                         {% if guest.checkedIn %}
                             <span class="muted">Entré à {{ guest.checkedInAt|date('H\\hi', 'Europe/Paris') }}</span>
                             <button class="btn btn--ghost" name="undo" value="1">Annuler</button>

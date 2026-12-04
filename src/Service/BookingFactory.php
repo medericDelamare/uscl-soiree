@@ -32,7 +32,7 @@ final class BookingFactory
     public function place(Booking $booking): bool
     {
         foreach ($booking->getGuests() as $guest) {
-            $guest->setPrice($this->event->priceFor($guest->getAge()));
+            $guest->setPrice($this->event->priceFor((bool) $guest->isChild()));
         }
         /** @var Connection $db */
         $db = $this->em->getConnection();

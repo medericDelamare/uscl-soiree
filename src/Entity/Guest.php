@@ -25,9 +25,10 @@ class Guest
     #[Assert\NotBlank(message: 'Indiquez le nom.'), Assert\Length(max: 80)]
     private string $lastName = '';
 
-    #[ORM\Column(type: 'smallint')]
-    #[Assert\NotNull(message: 'Indiquez l\'âge.'), Assert\Range(min: 0, max: 110, notInRangeMessage: 'Indiquez un âge entre 0 et 110 ans.')]
-    private ?int $age = null;
+    /** Enfant (tarif réduit) ou adulte. */
+    #[ORM\Column]
+    #[Assert\NotNull(message: 'Indiquez adulte ou enfant.')]
+    private ?bool $child = null;
 
     #[ORM\Column(length: 20, enumType: Meal::class)]
     #[Assert\NotNull(message: 'Choisissez un plat.')]
@@ -106,16 +107,22 @@ class Guest
         return $this->firstName.' '.mb_strtoupper($this->lastName);
     }
 
-    public function getAge(): ?int
+    public function isChild(): ?bool
     {
-        return $this->age;
+        return $this->child;
     }
 
-    public function setAge(?int $age): static
+    public function setChild(?bool $child): static
     {
-        $this->age = $age;
+        $this->child = $child;
 
         return $this;
+    }
+
+    /** « Adulte » ou « Enfant ». */
+    public function getCategory(): string
+    {
+        return $this->child ? 'Enfant' : 'Adulte';
     }
 
     public function getMeal(): ?Meal

@@ -31,7 +31,7 @@ final class BookingFlowTest extends WebTestCase
         self::assertSelectorTextContains('h1', 'Simulation de paiement');
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $booking = $em->getRepository(Booking::class)->findOneBy([]);
-        self::assertSame(3700, $booking->getTotal());
+        self::assertSame(3600, $booking->getTotal());
         self::assertSame(BookingStatus::Pending, $booking->getStatus());
 
         $client->submitForm('Payer');
@@ -54,7 +54,7 @@ final class BookingFlowTest extends WebTestCase
         $full = new Booking();
         $full->setFirstName('A')->setLastName('B')->setEmail('a@b.fr')->setPhone('0102030405');
         for ($i = 0; $i < 229; ++$i) {
-            $full->addGuest((new Guest())->setFirstName('G')->setLastName((string) $i)->setAge(30)->setMeal(Meal::Lasagne)->setPrice(2200));
+            $full->addGuest((new Guest())->setFirstName('G')->setLastName((string) $i)->setChild(false)->setMeal(Meal::Lasagne)->setPrice(2200));
         }
         $full->markPaid('manuel', null);
         $em->persist($full);
@@ -81,7 +81,7 @@ final class BookingFlowTest extends WebTestCase
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $booking = new Booking();
         $booking->setFirstName('A')->setLastName('B')->setEmail('a@b.fr')->setPhone('0102030405');
-        $booking->addGuest((new Guest())->setFirstName('G')->setLastName('H')->setAge(30)->setMeal(Meal::Lasagne)->setPrice(2200));
+        $booking->addGuest((new Guest())->setFirstName('G')->setLastName('H')->setChild(false)->setMeal(Meal::Lasagne)->setPrice(2200));
         $booking->markPaid('manuel', null);
         $user = (new User())->setEmail('entree@example.com')->setName('Entrée')->setPassword('x');
         $em->persist($booking);
@@ -135,7 +135,7 @@ final class BookingFlowTest extends WebTestCase
         $token = $crawler->filter('input[name="booking[_token]"]')->attr('value');
         $client->request('POST', '/', ['booking' => [
             'firstName' => 'Jeanne', 'lastName' => 'Martin', 'email' => 'jeanne@example.com', 'phone' => '06 12 34 56 78', 'consent' => '1',
-            'guests' => array_map(fn ($g) => ['firstName' => $g[0], 'lastName' => $g[1], 'age' => (string) $g[2], 'meal' => $g[3], 'comment' => $g[4] ?? ''], $guests),
+            'guests' => array_map(fn ($g) => ['firstName' => $g[0], 'lastName' => $g[1], 'child' => $g[2] <= 12 ? '1' : '0', 'meal' => $g[3], 'comment' => $g[4] ?? ''], $guests),
             '_token' => $token,
         ]]);
     }

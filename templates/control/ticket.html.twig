@@ -19,7 +19,7 @@
             <div class="card">
                 <form class="entry {{ guest.checkedIn ? 'entry--done' }}" method="post" action="{{ path('control_ticket_checkin', {token: ticket.token}) }}">
                     <input type="hidden" name="_token" value="{{ csrf_token('carton' ~ ticket.id) }}">
-                    <span><strong>{{ guest.fullName }}</strong> · {{ guest.age }} ans<br><span class="muted">{{ guest.meal.label }}</span>{% if guest.comment %}<br><span class="note">⚠ {{ guest.comment }}</span>{% endif %}</span>
+                    <span><strong>{{ guest.fullName }}</strong> · {{ guest.category }}<br><span class="muted">{{ guest.meal.label }}</span>{% if guest.comment %}<br><span class="note">⚠ {{ guest.comment }}</span>{% endif %}</span>
                     {% if guest.checkedIn %}
                         <button class="btn btn--ghost" name="undo" value="1">Annuler</button>
                     {% else %}

@@ -23,7 +23,7 @@
                     <input type="hidden" name="back" value="list">
                     <input type="hidden" name="q" value="{{ term }}">
                     <span>
-                        <a href="{{ path('control_show', {token: b.accessToken}) }}"><strong>{{ g.fullName }}</strong></a> · {{ g.age }} ans<br>
+                        <a href="{{ path('control_show', {token: b.accessToken}) }}"><strong>{{ g.fullName }}</strong></a> · {{ g.category }}<br>
                         <span class="muted">{{ g.meal.label }} · {{ b.fullName }} ({{ b.reference }})</span>
                         {% if g.comment %}<br><span class="note">⚠ {{ g.comment }}</span>{% endif %}
                     </span>

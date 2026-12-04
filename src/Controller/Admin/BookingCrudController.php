@@ -99,14 +99,14 @@ final class BookingCrudController extends AbstractCrudController
             yield FormField::addFieldset('Payeur');
             yield TextField::new('firstName', 'Prénom');
             yield TextField::new('lastName', 'Nom');
-            yield EmailField::new('email', 'E-mail')->setHelp('Le billet (QR code) est envoyé à cette adresse.');
-            yield TextField::new('phone', 'Téléphone');
+            yield EmailField::new('email', 'E-mail')->setRequired(false)->setHelp('Facultatif : si renseigné, le billet (QR code) est envoyé à cette adresse.');
+            yield TextField::new('phone', 'Téléphone')->setRequired(false)->setHelp('Facultatif.');
             yield FormField::addFieldset('Convives (une ligne par place)');
             yield CollectionField::new('guests', 'Convives')
                 ->setEntryType(GuestType::class)->allowAdd()->allowDelete()->renderExpanded()
                 ->setFormTypeOption('entry_options', ['with_card' => true])
                 ->setFormTypeOption('by_reference', false)
-                ->setHelp('Le tarif est calculé selon l\'âge. La réservation est enregistrée comme déjà payée. Indiquez le numéro du carton remis à chaque personne pour l\'activer.');
+                ->setHelp('Le tarif (adulte ou enfant) est appliqué automatiquement. La réservation est enregistrée comme déjà payée. Indiquez le numéro du carton remis à chaque personne pour l\'activer.');
             yield FormField::addFieldset('Paiement');
             yield ChoiceField::new('paymentProvider', 'Reçu en')->setChoices(self::MANUAL_PAYMENTS)->renderExpanded()->setRequired(true);
 
@@ -123,6 +123,11 @@ final class BookingCrudController extends AbstractCrudController
         yield DateTimeField::new('createdAt', 'Créée le');
         yield DateTimeField::new('paidAt', 'Payée le')->hideOnIndex();
         yield Field::new('guests', 'Convives')->onlyOnDetail()->setTemplatePath('admin/field/guests.html.twig');
+    }
+
+    private static function ticketSentTo(Booking $booking): string
+    {
+        return '' === $booking->getEmail() ? ' (pas d\'e-mail : aucun billet envoyé)' : ' : le billet a été envoyé à '.$booking->getEmail();
     }
 
     /** Saisie à la main : places vérifiées comme sur le site, puis réservation directement payée et billet envoyé. */
@@ -146,7 +151,7 @@ final class BookingCrudController extends AbstractCrudController
 
         $activated = $this->cards->assign($booking);
         $this->mailer->sendConfirmation($booking);
-        $this->addFlash('success', sprintf('Réservation %s enregistrée et marquée payée : le billet a été envoyé à %s.%s', $booking->getReference(), $booking->getEmail(), $activated > 0 ? sprintf(' %d carton(s) activé(s).', $activated) : ''));
+        $this->addFlash('success', sprintf('Réservation %s enregistrée et marquée payée%s.%s', $booking->getReference(), self::ticketSentTo($booking), $activated > 0 ? sprintf(' %d carton(s) activé(s).', $activated) : ''));
     }
 
     #[AdminRoute('/{entityId:booking.id}/marquer-payee', name: 'mark_paid', options: ['methods' => ['POST']])]
@@ -156,7 +161,7 @@ final class BookingCrudController extends AbstractCrudController
             $booking->markPaid('manuel', null);
             $em->flush();
             $mailer->sendConfirmation($booking);
-            $this->addFlash('success', sprintf('Réservation %s marquée payée : le billet a été envoyé à %s.', $booking->getReference(), $booking->getEmail()));
+            $this->addFlash('success', sprintf('Réservation %s marquée payée%s.', $booking->getReference(), self::ticketSentTo($booking)));
         }
 
         return $this->redirectToRoute('admin_booking_index');

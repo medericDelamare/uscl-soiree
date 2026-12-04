@@ -28,7 +28,7 @@
                     <thead><tr><th>Convive</th><th>Plat</th><th class="num">Prix</th></tr></thead>
                     <tbody>
                     {% for guest in booking.guests %}
-                        <tr><td>{{ guest.fullName }} <span class="muted">({{ guest.age }} ans)</span>{% if guest.comment %}<br><span class="muted small">Remarque : {{ guest.comment }}</span>{% endif %}</td><td>{{ guest.meal.label }}</td><td class="num">{{ (guest.price / 100)|format_currency('EUR', locale: 'fr') }}</td></tr>
+                        <tr><td>{{ guest.fullName }} <span class="muted">({{ guest.category|lower }})</span>{% if guest.comment %}<br><span class="muted small">Remarque : {{ guest.comment }}</span>{% endif %}</td><td>{{ guest.meal.label }}</td><td class="num">{{ (guest.price / 100)|format_currency('EUR', locale: 'fr') }}</td></tr>
                     {% endfor %}
                     </tbody>
                     <tfoot><tr><th colspan="2">Total</th><th class="num">{{ (booking.total / 100)|format_currency('EUR', locale: 'fr') }}</th></tr></tfoot>

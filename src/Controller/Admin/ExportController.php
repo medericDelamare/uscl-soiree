@@ -31,27 +31,27 @@ final class ExportController extends AbstractController
         usort($rows, fn (array $x, array $y) => [mb_strtolower($x[1]->getLastName()), mb_strtolower($x[1]->getFirstName())] <=> [mb_strtolower($y[1]->getLastName()), mb_strtolower($y[1]->getFirstName())]);
 
         $sheet = $book->getActiveSheet()->setTitle('Convives');
-        $sheet->fromArray(['Nom', 'Prénom', 'Âge', 'Catégorie', 'Plat', 'Remarque (régime, allergie)', 'Prix (€)', 'Payé', 'Réservation', 'Payeur', 'E-mail', 'Téléphone', 'Entré'], null, 'A1');
+        $sheet->fromArray(['Nom', 'Prénom', 'Catégorie', 'Plat', 'Remarque (régime, allergie)', 'Prix (€)', 'Payé', 'Réservation', 'Payeur', 'E-mail', 'Téléphone', 'Entré'], null, 'A1');
         $row = 2;
         foreach ($rows as [$booking, $g]) {
             /** @var Guest $g */
             $sheet->fromArray([
-                mb_strtoupper($g->getLastName()), $g->getFirstName(), $g->getAge(),
-                $event->isChild($g->getAge()) ? 'Enfant' : 'Adulte', $g->getMeal()?->label(), $g->getComment(), $g->getPrice() / 100,
+                mb_strtoupper($g->getLastName()), $g->getFirstName(),
+                $g->getCategory(), $g->getMeal()?->label(), $g->getComment(), $g->getPrice() / 100,
                 $booking->isPaid() ? 'oui' : 'non',
                 $booking->getReference(), $booking->getFullName(), $booking->getEmail(), $booking->getPhone(),
                 $g->isCheckedIn() ? 'oui' : '',
             ], null, 'A'.$row++);
         }
-        $sheet->getStyle('A1:M1')->getFont()->setBold(true);
-        foreach (range('A', 'M') as $col) {
+        $sheet->getStyle('A1:L1')->getFont()->setBold(true);
+        foreach (range('A', 'L') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
-        $sheet->setAutoFilter('A1:M'.max(2, $row - 1));
+        $sheet->setAutoFilter('A1:L'.max(2, $row - 1));
 
         $totals = $book->createSheet()->setTitle('Traiteur');
         $totals->fromArray(['Plat', 'Adultes', 'Enfants', 'Total'], null, 'A1');
-        $counts = $bookings->mealTotals($event->childMaxAge);
+        $counts = $bookings->mealTotals();
         $r = 2;
         foreach (\App\Enum\Meal::cases() as $meal) {
             $a = $counts[$meal->value]['adult'] ?? 0;

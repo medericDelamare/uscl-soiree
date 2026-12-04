@@ -126,7 +126,7 @@ final class CardTicketTest extends WebTestCase
             static::bootKernel();
             $html = static::getContainer()->get('twig')->render('emails/confirmation.html.twig', [
                 'booking' => ['firstName' => 'Marie', 'reference' => 'SOI-TEST', 'total' => 2400, 'accessToken' => str_repeat('a', 32),
-                    'guests' => [['fullName' => 'Marie Dupont', 'age' => 38, 'comment' => '', 'meal' => ['label' => 'Lasagnes & salade']]]],
+                    'guests' => [['fullName' => 'Marie Dupont', 'category' => 'Adulte', 'comment' => '', 'meal' => ['label' => 'Lasagnes & salade']]]],
                 'qr_cid' => 'billet.png',
             ]);
             self::assertStringContainsString('20h00', $html);
@@ -156,7 +156,7 @@ final class CardTicketTest extends WebTestCase
         $token = $form->filter('input[name="Booking[_token]"]')->attr('value');
         $payload = fn (array $cards) => ['Booking' => [
             'firstName' => 'Paul', 'lastName' => 'Martin', 'email' => 'paul@example.com', 'phone' => '0102030405', 'paymentProvider' => 'cheque',
-            'guests' => array_map(fn ($c, $i) => ['firstName' => 'Inv'.$i, 'lastName' => 'Martin', 'age' => '30', 'meal' => 'lasagne', 'comment' => '', 'cardNumber' => (string) $c], $cards, array_keys($cards)),
+            'guests' => array_map(fn ($c, $i) => ['firstName' => 'Inv'.$i, 'lastName' => 'Martin', 'child' => '0', 'meal' => 'lasagne', 'comment' => '', 'cardNumber' => (string) $c], $cards, array_keys($cards)),
             '_token' => $token,
         ]];
         $action = $client->getRequest()->getUri();
@@ -176,12 +176,38 @@ final class CardTicketTest extends WebTestCase
         self::assertEmailCount(2);
     }
 
+    public function testAdminManualBookingWithoutEmailNorPhone(): void
+    {
+        $client = static::createClient();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->persist($admin = (new User())->setEmail('admin@example.com')->setName('Admin')->setAdmin(true)->setPassword('x'));
+        $em->flush();
+        $client->loginUser($admin);
+
+        $crawler = $client->request('GET', '/admin/booking/new');
+        $token = $crawler->filter('input[name="Booking[_token]"]')->attr('value');
+        $client->request('POST', $client->getRequest()->getUri(), ['Booking' => [
+            'firstName' => 'Paul', 'lastName' => 'Martin', 'email' => '', 'phone' => '', 'paymentProvider' => 'especes',
+            'guests' => [
+                ['firstName' => 'Paul', 'lastName' => 'Martin', 'child' => '0', 'meal' => 'lasagne', 'comment' => ''],
+                ['firstName' => 'Léo', 'lastName' => 'Martin', 'child' => '1', 'meal' => 'lasagne', 'comment' => ''],
+            ],
+            '_token' => $token,
+        ]]);
+
+        $em->clear();
+        $booking = $em->getRepository(Booking::class)->findOneBy([]);
+        self::assertNotNull($booking, 'réservation enregistrée sans e-mail ni téléphone');
+        self::assertSame(3600, $booking->getTotal(), 'un adulte + un enfant');
+        self::assertEmailCount(1); // notification au club seulement
+    }
+
     /** @param list<int|null> $numbers */
     private function unsavedBooking(array $numbers): Booking
     {
         $booking = (new Booking())->setFirstName('P')->setLastName('Q')->setEmail('p@q.fr')->setPhone('0102030405');
         foreach ($numbers as $i => $n) {
-            $booking->addGuest((new Guest())->setFirstName('G')->setLastName((string) $i)->setAge(30)->setMeal(Meal::Lasagne)->setPrice(2400)->setCardNumber($n));
+            $booking->addGuest((new Guest())->setFirstName('G')->setLastName((string) $i)->setChild(false)->setMeal(Meal::Lasagne)->setPrice(2400)->setCardNumber($n));
         }
         $booking->markPaid('especes', null);
 
@@ -192,7 +218,7 @@ final class CardTicketTest extends WebTestCase
     {
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $booking = (new Booking())->setFirstName($first)->setLastName($last)->setEmail('x@example.com')->setPhone('0102030405');
-        $booking->addGuest($guest = (new Guest())->setFirstName($first)->setLastName($last)->setAge(30)->setMeal(Meal::AssietteAnglaise)->setPrice(2400));
+        $booking->addGuest($guest = (new Guest())->setFirstName($first)->setLastName($last)->setChild(false)->setMeal(Meal::AssietteAnglaise)->setPrice(2400));
         $booking->markPaid('especes', null);
         $em->persist($booking);
         $em->flush();

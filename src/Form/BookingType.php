@@ -12,6 +12,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\IsTrue;
+use Symfony\Component\Validator\Constraints\NotBlank;
 
 final class BookingType extends AbstractType
 {
@@ -20,8 +21,8 @@ final class BookingType extends AbstractType
         $builder
             ->add('firstName', TextType::class, ['label' => 'Prénom', 'attr' => ['autocomplete' => 'given-name', 'maxlength' => 80]])
             ->add('lastName', TextType::class, ['label' => 'Nom', 'attr' => ['autocomplete' => 'family-name', 'maxlength' => 80]])
-            ->add('email', EmailType::class, ['label' => 'E-mail', 'help' => 'Vous y recevrez votre billet.', 'attr' => ['autocomplete' => 'email']])
-            ->add('phone', TelType::class, ['label' => 'Téléphone', 'attr' => ['autocomplete' => 'tel']])
+            ->add('email', EmailType::class, ['label' => 'E-mail', 'help' => 'Vous y recevrez votre billet.', 'attr' => ['autocomplete' => 'email'], 'constraints' => [new NotBlank(message: 'Indiquez votre adresse e-mail.')]])
+            ->add('phone', TelType::class, ['label' => 'Téléphone', 'attr' => ['autocomplete' => 'tel'], 'constraints' => [new NotBlank(message: 'Indiquez un numéro de téléphone.')]])
             ->add('guests', CollectionType::class, [
                 'entry_type' => GuestType::class,
                 'allow_add' => true,

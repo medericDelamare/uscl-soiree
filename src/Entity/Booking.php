@@ -34,11 +34,11 @@ class Booking implements Payable
     private string $lastName = '';
 
     #[ORM\Column(length: 180)]
-    #[Assert\NotBlank(message: 'Indiquez votre adresse e-mail.'), Assert\Email(message: 'Cette adresse e-mail n\'est pas valide.')]
+    #[Assert\Email(message: 'Cette adresse e-mail n\'est pas valide.')]
     private string $email = '';
 
     #[ORM\Column(length: 30)]
-    #[Assert\NotBlank(message: 'Indiquez un numéro de téléphone.'), Assert\Length(max: 30)]
+    #[Assert\Length(max: 30)]
     #[Assert\Regex('/^[0-9 .+()-]{8,}$/', message: 'Ce numéro de téléphone n\'est pas valide.')]
     private string $phone = '';
 

@@ -4,7 +4,9 @@ namespace App\Form;
 
 use App\Entity\Guest;
 use App\Enum\Meal;
+use App\Event\EventInfo;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
@@ -13,12 +15,22 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 
 final class GuestType extends AbstractType
 {
+    public function __construct(private readonly EventInfo $event)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('firstName', TextType::class, ['label' => 'Prénom', 'attr' => ['autocomplete' => 'off', 'maxlength' => 80]])
             ->add('lastName', TextType::class, ['label' => 'Nom', 'attr' => ['autocomplete' => 'off', 'maxlength' => 80]])
-            ->add('age', IntegerType::class, ['label' => 'Âge', 'attr' => ['min' => 0, 'max' => 110, 'inputmode' => 'numeric', 'data-age' => '']])
+            ->add('child', ChoiceType::class, [
+                'label' => 'Tarif',
+                'choices' => ['Adulte' => false, sprintf('Enfant (moins de %d ans)', $this->event->childMaxAge + 1) => true],
+                'expanded' => true,
+                'placeholder' => false,
+                'attr' => ['data-category' => ''],
+            ])
             ->add('meal', EnumType::class, [
                 'class' => Meal::class,
                 'label' => 'Plat',

@@ -64,12 +64,12 @@ class BookingRepository extends ServiceEntityRepository
      *
      * @return array<string, array{adult: int, child: int}>
      */
-    public function mealTotals(int $childMaxAge): array
+    public function mealTotals(): array
     {
         $rows = $this->getEntityManager()->createQuery(
-            'SELECT g.meal AS meal, SUM(CASE WHEN g.age <= :max THEN 1 ELSE 0 END) AS child, SUM(CASE WHEN g.age <= :max THEN 0 ELSE 1 END) AS adult
+            'SELECT g.meal AS meal, SUM(CASE WHEN g.child = true THEN 1 ELSE 0 END) AS child, SUM(CASE WHEN g.child = true THEN 0 ELSE 1 END) AS adult
              FROM App\Entity\Guest g JOIN g.booking b WHERE b.status = :paid GROUP BY g.meal'
-        )->setParameter('max', $childMaxAge)->setParameter('paid', BookingStatus::Paid)->getArrayResult();
+        )->setParameter('paid', BookingStatus::Paid)->getArrayResult();
         $totals = [];
         foreach ($rows as $row) {
             $totals[$row['meal']->value] = ['adult' => (int) $row['adult'], 'child' => (int) $row['child']];

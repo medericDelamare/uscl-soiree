@@ -9,7 +9,6 @@ function initBookingForm(form) {
     const detailEl = form.querySelector('[data-total-detail]');
     const adultPrice = Number(form.dataset.adultPrice);
     const childPrice = Number(form.dataset.childPrice);
-    const childMax = Number(form.dataset.childMaxAge);
     const seatsLeft = Number(form.dataset.seatsLeft);
     let index = Number(list.dataset.index);
 
@@ -21,18 +20,18 @@ function initBookingForm(form) {
         guests().forEach((guest, i) => {
             guest.querySelector('[data-guest-title]').textContent = `Personne ${i + 1}`;
             guest.querySelector('[data-remove-guest]').hidden = guests().length === 1;
-            const raw = guest.querySelector('[data-age]').value;
-            if (raw === '') {
+            const choice = guest.querySelector('[data-category] input:checked');
+            if (!choice) {
                 return;
             }
-            Number(raw) <= childMax ? children++ : adults++;
+            choice.value === '1' ? children++ : adults++;
         });
         const total = adults * adultPrice + children * childPrice;
         totalEl.textContent = euros(total);
         const parts = [];
         if (adults) parts.push(`${adults} adulte${adults > 1 ? 's' : ''}`);
         if (children) parts.push(`${children} enfant${children > 1 ? 's' : ''}`);
-        detailEl.textContent = parts.length ? `(${parts.join(' + ')})` : '(renseignez l\'âge de chaque personne)';
+        detailEl.textContent = parts.length ? `(${parts.join(' + ')})` : '(indiquez adulte ou enfant pour chaque personne)';
         addButton.disabled = guests().length >= Math.min(20, seatsLeft);
     };
 
@@ -54,6 +53,7 @@ function initBookingForm(form) {
         }
     });
     list.addEventListener('input', refresh);
+    list.addEventListener('change', refresh);
     refresh();
 }
 

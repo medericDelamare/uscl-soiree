@@ -29,13 +29,16 @@ final class BookingMailer
         if (!$booking instanceof Booking) {
             return;
         }
-        $qr = (new DataPart($this->qrCode->png($booking), 'billet.png', 'image/png'))->asInline();
-        $this->send((new TemplatedEmail())
-            ->to(new Address($booking->getEmail(), $booking->getFullName()))
-            ->subject('Votre réservation '.$booking->getReference().' – Soirée de l\'US Cormeilles Lieurey')
-            ->addPart($qr)
-            ->htmlTemplate('emails/confirmation.html.twig')
-            ->context(['booking' => $booking, 'qr_cid' => 'billet.png']));
+        // Réservation saisie dans l'admin sans e-mail : pas de billet à envoyer.
+        if ('' !== $booking->getEmail()) {
+            $qr = (new DataPart($this->qrCode->png($booking), 'billet.png', 'image/png'))->asInline();
+            $this->send((new TemplatedEmail())
+                ->to(new Address($booking->getEmail(), $booking->getFullName()))
+                ->subject('Votre réservation '.$booking->getReference().' – Soirée de l\'US Cormeilles Lieurey')
+                ->addPart($qr)
+                ->htmlTemplate('emails/confirmation.html.twig')
+                ->context(['booking' => $booking, 'qr_cid' => 'billet.png']));
+        }
 
         $this->send((new TemplatedEmail())
             ->to($this->admin)

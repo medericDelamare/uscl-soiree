@@ -26,7 +26,7 @@ final class DashboardController extends AbstractDashboardController
 
     public function index(): Response
     {
-        $totals = $this->bookings->mealTotals($this->event->childMaxAge);
+        $totals = $this->bookings->mealTotals();
         $rows = [];
         foreach (Meal::cases() as $meal) {
             $rows[] = ['meal' => $meal, 'adult' => $totals[$meal->value]['adult'] ?? 0, 'child' => $totals[$meal->value]['child'] ?? 0];

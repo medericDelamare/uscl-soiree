@@ -28,15 +28,10 @@ final readonly class EventInfo
         $this->closesAt = $closesAt ? new \DateTimeImmutable($closesAt, $tz) : null;
     }
 
-    public function isChild(?int $age): bool
-    {
-        return null !== $age && $age <= $this->childMaxAge;
-    }
-
     /** Prix d'un convive, en centimes. */
-    public function priceFor(?int $age): int
+    public function priceFor(bool $child): int
     {
-        return $this->isChild($age) ? $this->childPrice : $this->adultPrice;
+        return $child ? $this->childPrice : $this->adultPrice;
     }
 
     /** Les inscriptions sont ouvertes jusqu'à la date limite (ou jusqu'au jour de la soirée). */

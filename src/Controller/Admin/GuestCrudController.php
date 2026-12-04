@@ -17,7 +17,6 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\SearchDto;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField;
-use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 
@@ -61,7 +60,7 @@ final class GuestCrudController extends AbstractCrudController
     {
         yield TextField::new('lastName', 'Nom');
         yield TextField::new('firstName', 'Prénom');
-        yield IntegerField::new('age', 'Âge');
+        yield TextField::new('category', 'Tarif')->setSortable(false);
         yield ChoiceField::new('meal', 'Plat')->setChoices(array_column(array_map(fn (Meal $m) => [$m->label(), $m], Meal::cases()), 1, 0));
         yield TextField::new('comment', 'Remarque (régime, allergie)');
         yield BooleanField::new('paid', 'Payé')->renderAsSwitch(false);
