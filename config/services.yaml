@@ -8,7 +8,7 @@ parameters:
     app.event.capacity: 230
     # Prix en centimes
     app.event.adult_price: 2400
-    app.event.child_price: 1200
+    app.event.child_price: 1300
     # Âge maximal du tarif enfant (moins de 12 ans)
     app.event.child_max_age: 11
     # Minutes pendant lesquelles les places d'une réservation non payée restent retenues

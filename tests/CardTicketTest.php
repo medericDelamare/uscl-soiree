@@ -208,7 +208,7 @@ final class CardTicketTest extends WebTestCase
         $em->clear();
         $booking = $em->getRepository(Booking::class)->findOneBy([]);
         self::assertNotNull($booking, 'réservation enregistrée sans e-mail ni téléphone');
-        self::assertSame(3600, $booking->getTotal(), 'un adulte + un enfant');
+        self::assertSame(3700, $booking->getTotal(), 'un adulte + un enfant');
         self::assertEmailCount(1); // notification au club seulement
     }
 

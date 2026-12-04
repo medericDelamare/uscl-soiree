@@ -31,7 +31,7 @@ final class BookingFlowTest extends WebTestCase
         self::assertSelectorTextContains('h1', 'Simulation de paiement');
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $booking = $em->getRepository(Booking::class)->findOneBy([]);
-        self::assertSame(3600, $booking->getTotal());
+        self::assertSame(3700, $booking->getTotal());
         self::assertSame(BookingStatus::Pending, $booking->getStatus());
 
         $client->submitForm('Payer');
