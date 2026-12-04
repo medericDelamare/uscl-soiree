@@ -27,6 +27,13 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\MoneyField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
+use EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore;
+use EasyCorp\Bundle\EasyAdminBundle\Context\AdminContext;
+use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
+use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -128,6 +135,30 @@ final class BookingCrudController extends AbstractCrudController
     private static function ticketSentTo(Booking $booking): string
     {
         return '' === $booking->getEmail() ? ' (pas d\'e-mail : aucun billet envoyé)' : ' : le billet a été envoyé à '.$booking->getEmail();
+    }
+
+    /**
+     * Saisie à la main : cartons et jauge vérifiés comme une validation du formulaire.
+     * En cas d'erreur, le formulaire est réaffiché avec toutes les saisies et l'erreur sous le champ concerné.
+     */
+    public function createNewFormBuilder(EntityDto $entityDto, KeyValueStore $formOptions, AdminContext $context): FormBuilderInterface
+    {
+        return parent::createNewFormBuilder($entityDto, $formOptions, $context)
+            ->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event): void {
+                $form = $event->getForm();
+                if (!$form->has('guests')) {
+                    return;
+                }
+                $guestForms = iterator_to_array($form->get('guests'));
+                $guests = array_filter(array_map(fn ($f) => $f->getData(), $guestForms));
+                foreach ($this->cards->checkGuests($guests) as $key => $message) {
+                    $guestForms[$key]->get('cardNumber')->addError(new FormError($message));
+                }
+                $seatsLeft = $this->factory->seatsLeft();
+                if (\count($guests) > $seatsLeft) {
+                    $form->get('guests')->addError(new FormError(sprintf('Il ne reste que %d place(s) sur la jauge.', $seatsLeft)));
+                }
+            });
     }
 
     /** Saisie à la main : places vérifiées comme sur le site, puis réservation directement payée et billet envoyé. */

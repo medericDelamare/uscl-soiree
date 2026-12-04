@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\Booking;
+use App\Entity\Guest;
 use App\Repository\TicketRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -18,23 +19,35 @@ final class CardAssigner
     /** @return list<string> messages d'erreur (vide si tout est bon) */
     public function check(Booking $booking): array
     {
+        return array_values($this->checkGuests($booking->getGuests()));
+    }
+
+    /**
+     * Même contrôle, convive par convive (pour afficher l'erreur sous le bon champ).
+     *
+     * @param iterable<array-key, Guest> $guests
+     *
+     * @return array<array-key, string> message d'erreur indexé comme $guests
+     */
+    public function checkGuests(iterable $guests): array
+    {
         $errors = [];
         $seen = [];
-        foreach ($booking->getGuests() as $guest) {
+        foreach ($guests as $key => $guest) {
             $number = $guest->getCardNumber();
             if (null === $number) {
                 continue;
             }
             if (isset($seen[$number])) {
-                $errors[] = sprintf('Le carton n° %d est saisi deux fois.', $number);
+                $errors[$key] = sprintf('Le carton n° %d est saisi deux fois.', $number);
                 continue;
             }
             $seen[$number] = true;
             $ticket = $this->tickets->findOneByNumber($number);
             if (null === $ticket) {
-                $errors[] = sprintf('Le carton n° %d n\'existe pas.', $number);
+                $errors[$key] = sprintf('Le carton n° %d n\'existe pas.', $number);
             } elseif ($ticket->isActive()) {
-                $errors[] = sprintf('Le carton n° %d est déjà attribué à une autre personne.', $number);
+                $errors[$key] = sprintf('Le carton n° %d est déjà attribué à une autre personne.', $number);
             }
         }
 

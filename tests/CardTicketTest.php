@@ -161,8 +161,18 @@ final class CardTicketTest extends WebTestCase
         ]];
         $action = $client->getRequest()->getUri();
 
-        // Un numéro inconnu bloque tout l'enregistrement.
-        $client->request('POST', $action, $payload([10, 999]));
+        // Un numéro inconnu bloque tout l'enregistrement : le formulaire revient rempli, l'erreur sous le champ.
+        $crawler = $client->request('POST', $action, $payload([10, 999]));
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('Le carton n° 999 n\'existe pas.', $crawler->filter('form[name="Booking"]')->text());
+        self::assertSame('Paul', $crawler->filter('input[name="Booking[firstName]"]')->attr('value'), 'la saisie est conservée');
+        self::assertSame('Inv1', $crawler->filter('input[name="Booking[guests][1][firstName]"]')->attr('value'));
+        self::assertSame('999', $crawler->filter('input[name="Booking[guests][1][cardNumber]"]')->attr('value'));
+
+        // Un numéro saisi deux fois : même chose.
+        $crawler = $client->request('POST', $action, $payload([10, 10]));
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringContainsString('Le carton n° 10 est saisi deux fois.', $crawler->filter('form[name="Booking"]')->text());
         $em->clear();
         self::assertSame(0, $em->getRepository(Booking::class)->count([]), 'rien n\'est enregistré');
         self::assertFalse($em->getRepository(Ticket::class)->findOneByNumber(10)->isActive());
